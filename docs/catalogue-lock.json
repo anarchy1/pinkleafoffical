@@ -92,11 +92,11 @@
  {
   "id": "PV73",
   "name": "Alocasia Cuprea Red Secret Variegated",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV73.jpg",
   "md5": "6d2885d012",
   "prices": {
-   "Super Pink": 1081
+   "Super Pink": 850
   }
  },
  {
@@ -293,11 +293,11 @@
  {
   "id": "PV143",
   "name": "Alocasia Polly Ghost Mint",
-  "status": "coming",
+  "status": "available",
   "image": "plants/PV143.jpg",
   "md5": "9d91c9d740",
   "prices": {
-   "Ghost Mint": 451
+   "Ghost Mint": 300
   }
  },
  {
@@ -313,11 +313,11 @@
  {
   "id": "PV19",
   "name": "Alocasia Polly Pink",
-  "status": "coming",
+  "status": "available",
   "image": "plants/PV19.jpg",
   "md5": "818e813682",
   "prices": {
-   "Pink": 347
+   "Pink": 247
   }
  },
  {
@@ -517,7 +517,7 @@
   "image": "plants/PV180.jpg",
   "md5": "23789d77c2",
   "prices": {
-   "Plant": 947
+   "Plant": 850
   }
  },
  {
@@ -557,7 +557,7 @@
   "image": "plants/PV6.jpg",
   "md5": "d7d06e6fc8",
   "prices": {
-   "Plant": 748
+   "Plant": 627
   }
  },
  {
@@ -627,7 +627,7 @@
   "image": "plants/PV8.jpg",
   "md5": "6e972a326e",
   "prices": {
-   "Plant": 802
+   "Plant": 397
   }
  },
  {
