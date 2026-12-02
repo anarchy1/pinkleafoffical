@@ -154,7 +154,10 @@ def main():
     dirs = [p.name for p in pathlib.Path(".").iterdir() if p.is_dir() and p.name != ".git"]
     unblocked = [d for d in dirs if d not in PUBLIC_DIRS and f'/{d}/*' not in toml]
     rules = toml.count("status = 404")
-    forced = toml.count("force = true")
+    # Count force only on the 404 blocks: other forced rules (rewrites,
+    # a holding page) are fine and must not skew the comparison.
+    forced = sum(1 for blk in toml.split("[[redirects]]")
+                 if "status = 404" in blk and "force = true" in blk)
     issue = unblocked or rules != forced
     (bad if issue else ok)(
         f"7 folders: {len(unblocked)} unblocked {unblocked or ''}, "
