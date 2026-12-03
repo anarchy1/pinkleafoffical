@@ -72,22 +72,7 @@
   status = 404
   force = true
 
-# UNDER CONSTRUCTION (Kat, 2 Dec 2026: "take everything off and say under construction").
-# Every page goes to the holding page. To reopen the site, delete these three rules.
-[[redirects]]
-  from = "/under-construction.html"
-  to = "/under-construction.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/logo-light.png"
-  to = "/logo-light.png"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/under-construction.html"
-  status = 302
-  force = true
+# Reopened 3 Dec 2026 (Kat: "put the website back online"). The three
+# under-construction rules that sent every path to the holding page are gone.
+# under-construction.html stays in the repo so it can be put back by restoring
+# those rules; nothing links to it.

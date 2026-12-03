@@ -2646,6 +2646,19 @@ body.dark-mode .scoreboard-item.current {
     <!-- Skip to main content (WCAG 2.4.1 / IS 5568 required) -->
     <a class="skip-to-content" href="#page-intro">דלג לתוכן הראשי / Skip to main content</a>
 
+    <!-- Inventory count notice (Kat, 3 Dec 2026). Delete this block and its
+         style rule when the count is finished and the stock is updated. -->
+    <style>
+        .stock-count-banner { background: var(--rose, #ECA9A5); color: var(--on-rose, #5E3540); text-align: center; padding: 13px 18px; font-family: 'Heebo', sans-serif; }
+        .stock-count-banner p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.55; }
+        .stock-count-banner .scb-en { margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: .4px; opacity: .8; }
+        @media (max-width: 480px) { .stock-count-banner { padding: 11px 14px; } .stock-count-banner p { font-size: 14px; } }
+    </style>
+    <div class="stock-count-banner" dir="rtl" role="status">
+        <p>אנחנו באמצע ספירת מלאי, המלאי יתעדכן בקרוב</p>
+        <p class="scb-en" dir="ltr">Inventory count in progress. Stock updating soon.</p>
+    </div>
+
     <div class="top-ruler">
         <div class="serif">PINK LEAF // COLLECTION</div>
         <div style="display:flex; align-items:center; gap:14px;">
