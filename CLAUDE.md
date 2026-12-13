@@ -285,6 +285,32 @@ her words in the commit. A session never runs `approve` on its own judgement.
 A new photo from Kat for an existing card is the same: copy it in, then
 `approve` that id, quoting her message.
 
+### Never build a stock list (HARD, added 2026-12-13)
+
+**Kat's own available stock list lives on the Notion 🏷️ Pink Leaf Selling Prices
+page, at the top, under "KAT'S OWN AVAILABLE STOCK LIST".** When anyone asks
+what is available, or what to offer a customer, read that and send it. Do not
+assemble a list from anything else.
+
+Three sources exist and they are not the same thing:
+
+- **MASTER_DB (`tools/plant-db.csv`) is the website catalogue.** It contains
+  plants she never ordered. It is not stock.
+- **The November box counts in the Order Book are acclimation stock.** Young
+  plants in boxes, not what she sells today.
+- **Her stock list is the only answer to "what do we have to offer."**
+
+On 13 December 2026 a session built one list from MASTER_DB and another from the
+box counts, neither of which she asked for, and sent both. Her words: *"One list
+you made up. The other, I don't even know."* She then had to type the real list
+out by hand, which is the exact thing the Order Book was created to stop.
+
+So: **do not generate, reconstruct, filter or re-sort a plant list unless she
+asks for one**, and when she does, build it from her stock list and nothing
+else. Her header on it is a standing rule too: *"המחירים לפי הצמח עצמו. צמח קטן
+יותר, מחיר נמוך יותר."* The price follows the specimen, so a number on a line is
+the reference for a typical plant, not a fixed tag.
+
 ### Pricing (HARD, added 2026-09-28)
 
 **Kat sends the prices you give her straight to the customer, unedited.** She
