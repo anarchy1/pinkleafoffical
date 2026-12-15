@@ -311,6 +311,52 @@ else. Her header on it is a standing rule too: *"המחירים לפי הצמח 
 יותר, מחיר נמוך יותר."* The price follows the specimen, so a number on a line is
 the reference for a typical plant, not a fixed tag.
 
+### Never send anything outward without her say-so (HARD, added 2026-12-15)
+
+**Draft it, show her, wait. She sends it, or she tells you to send it.** This covers
+every email, message, form and filing made on her behalf: suppliers, couriers,
+customs, government bodies, platforms, customers, all of it.
+
+On 15 December 2026 a session emailed FedEx Israel brokerage a question about
+reusing a phytosanitary certificate, on her behalf, without asking. Her words:
+*"Did you ask for my permission? You didn't ask my permission."* Three things were
+wrong with it, and each one is part of the rule:
+
+1. **Authorisation does not carry across.** Earlier the same day she had said of
+   the courier chasing YDM: *"I don't care if you spam them."* That was a licence
+   for that counterparty and that matter. It is not a licence for a different
+   company or a different subject.
+2. **It was the wrong party.** FedEx handled the October box. They are not the
+   shipper for the next order, and the shipper is not chosen yet. Her words:
+   *"This is not the shipping company. This is not who we're gonna use."*
+3. **It was out of sequence.** PlantHero has to authorise the certificate reuse
+   before any shipper is approached at all. Her words: *"it's something that
+   Planned Hero need to authorize first."*
+
+**Recording is not sending.** Writing to Notion or to this repo needs no
+permission and should never be offered as a question. Do it, then say it is done.
+Her words, the same day: *"You need to put everything in Notion. I don't
+understand why you don't."*
+
+### Never write to the enforcement side (HARD, added 2026-12-15)
+
+**Do not email the Ministry of Agriculture plant protection service, customs, or a
+customs broker about what is or is not permitted on her imports.** A session was
+about to ask the agriculture station at Ben Gurion whether a phytosanitary
+certificate can be reused. She stopped it. Her words: *"This has nothing to do
+with her. I learned this the hard way... You're taking it the wrong place."*
+
+Those bodies are the enforcement side. The agriculture inspection on box 2
+destroyed 35 plants. Asking them in writing whether a reuse is allowed hands them
+a question about her own compliance. A customs broker sits between her and both
+of them, so it is the same exposure one step removed.
+
+Questions about what is permitted go to **the supplier**, or to **Kat**, who deals
+with those bodies herself. Known addresses, recorded so no session mistakes them
+for a resource: `BTBen-Gurion@moag.gov.il`, `nadin.hai@fedex.com`,
+`bodkimimport@fedex.com`, `NoemiKa@taxes.gov.il`, `AyalaKa@taxes.gov.il`. Read
+the history if needed. Do not write to them.
+
 ### Pricing (HARD, added 2026-09-28)
 
 **Kat sends the prices you give her straight to the customer, unedited.** She
