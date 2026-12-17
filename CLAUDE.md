@@ -471,9 +471,21 @@ and is existing practice. It is not the same as raising a price after the fact.
   plants taken off sale) sat on `claude/find-order-lists-chat-yxu11j` for two
   weeks, never merged and never deployed, while the Mac's clone was months
   behind. A branch is not done until it is on main and the deploy is green.
-- The sandbox also cannot reach `pinkleaf.co.il` at all (egress blocked), so a
-  cloud session can never confirm what is live by fetching it. Check the
-  Netlify project's current deploy instead, or ask Kat.
+- **A cloud session CAN now confirm what is live, if its environment allows the
+  domain.** This used to be impossible and the note here said so. On 17 Dec 2026
+  a session created the personal environment `pinkleafoffical`, which allows
+  `pinkleaf.co.il` plus Kat's three ChatGPT Sites apps, and fetched the live
+  homepage for the first time. **Result that day: the live homepage matched
+  `origin/main` exactly, so nothing was stranded on main.**
+  This is now **point 1b of the health check**, which fetches the live homepage
+  and compares it against `origin/main`. A session with no route to the domain
+  skips the point and still passes, so do not read a skip as a failure.
+  Compare normalised text, never a checksum: Netlify's pretty-URL
+  post-processing rewrites href quoting and strips `.html` from internal links,
+  so the deployed bytes never equal the committed bytes even when the content is
+  identical. `normalise_html()` in `tools/health_check.py` handles both.
+  The Netlify project's current deploy is still worth checking for the deploy
+  time and who triggered it.
 - The sandbox blocks most third-party hosts, so a cloud session renders the
   site WITHOUT the external CDNs a visitor gets. Tailwind was blocked this
   whole time, which means earlier visual checks were of an unstyled-ish page.
