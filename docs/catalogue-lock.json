@@ -62,11 +62,11 @@
  {
   "id": "PV119",
   "name": "Alocasia Cuprea Aurea Latte",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV119.jpg",
   "md5": "737cdade0b",
   "prices": {
-   "Aurea Latte": 952
+   "Aurea Latte": 747
   }
  },
  {
@@ -92,11 +92,11 @@
  {
   "id": "PV73",
   "name": "Alocasia Cuprea Red Secret Variegated",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV73.jpg",
   "md5": "6d2885d012",
   "prices": {
-   "Super Pink": 1081
+   "Super Pink": 850
   }
  },
  {
@@ -112,11 +112,11 @@
  {
   "id": "PV15",
   "name": "Alocasia Dragon Scale Albo",
-  "status": "coming",
+  "status": "available",
   "image": "plants/PV15.jpg",
   "md5": "4def6ee943",
   "prices": {
-   "Albo": 447
+   "Albo": 347
   }
  },
  {
@@ -313,11 +313,11 @@
  {
   "id": "PV19",
   "name": "Alocasia Polly Pink",
-  "status": "coming",
+  "status": "available",
   "image": "plants/PV19.jpg",
   "md5": "818e813682",
   "prices": {
-   "Pink": 347
+   "Pink": 247
   }
  },
  {
@@ -493,7 +493,7 @@
  {
   "id": "PV177",
   "name": "Monstera Burle Marx Flame",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV177.jpg",
   "md5": "aa248be7ee",
   "prices": {
@@ -505,7 +505,7 @@
   "name": "Monstera Deliciosa Banana Super Golden",
   "status": "coming",
   "image": "plants/PV179.jpg",
-  "md5": "5312289ead",
+  "md5": null,
   "prices": {
    "Super Golden": 451
   }
@@ -517,7 +517,7 @@
   "image": "plants/PV180.jpg",
   "md5": "23789d77c2",
   "prices": {
-   "Plant": 947
+   "Plant": 850
   }
  },
  {
@@ -557,7 +557,7 @@
   "image": "plants/PV6.jpg",
   "md5": "d7d06e6fc8",
   "prices": {
-   "Plant": 748
+   "Plant": 627
   }
  },
  {
@@ -627,7 +627,7 @@
   "image": "plants/PV8.jpg",
   "md5": "6e972a326e",
   "prices": {
-   "Plant": 802
+   "Plant": 397
   }
  },
  {
@@ -735,7 +735,7 @@
  {
   "id": "PV59",
   "name": "Philodendron Pink Princess Marble",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV59.jpg",
   "md5": "f0953aded2",
   "prices": {
@@ -765,7 +765,7 @@
  {
   "id": "PV52",
   "name": "Philodendron Strawberry Shake",
-  "status": "available",
+  "status": "coming",
   "image": "plants/PV52.jpg",
   "md5": "8ab58ad62b",
   "prices": {
@@ -787,7 +787,7 @@
   "name": "Philodendron Verrucosum Mint",
   "status": "available",
   "image": "plants/PV206.jpg",
-  "md5": "2e61c6c504",
+  "md5": null,
   "prices": {
    "Mint": 448
   }
