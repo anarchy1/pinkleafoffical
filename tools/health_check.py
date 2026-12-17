@@ -53,6 +53,49 @@ def sh(*args):
     return subprocess.run(args, capture_output=True, text=True).stdout
 
 
+def normalise_html(text):
+    """Flatten the differences Netlify's pretty-URL post-processing introduces.
+
+    It rewrites href/src quoting to single quotes and strips the ".html" from
+    internal links, so the deployed bytes never match the committed bytes even
+    when the content is identical. Compare normalised text, not a checksum.
+    """
+    text = re.sub(r"""=(['"])([^'"]*)\1""", lambda m: '="' + m.group(2) + '"', text)
+    text = re.sub(r'="(/[^"#?]*?|https://pinkleaf\.co\.il/[^"#?]*?)\.html"', r'="\1"', text)
+    return "\n".join(l.rstrip() for l in text.splitlines())
+
+
+def live_main_check(ahead):
+    """Compare the deployed homepage against origin/main.
+
+    Skips cleanly when the sandbox cannot reach the domain, which is the normal
+    case: only a session whose environment allows pinkleaf.co.il can run it.
+    A skip is never a failure, or every ordinary session would cry wolf.
+    """
+    try:
+        import urllib.request
+
+        with urllib.request.urlopen("https://pinkleaf.co.il", timeout=30) as r:
+            live = r.read().decode("utf-8", "replace")
+    except Exception as e:
+        ok(f"1b deployed: skipped, cannot reach pinkleaf.co.il from here ({type(e).__name__})")
+        return
+    committed = sh("git", "show", "origin/main:index.html")
+    if not committed:
+        ok("1b deployed: skipped, could not read origin/main:index.html")
+        return
+    if normalise_html(live) == normalise_html(committed):
+        extra = f", branch is {ahead} ahead and NOT live" if ahead else ""
+        ok(f"1b deployed: live homepage matches origin/main{extra}")
+    else:
+        bad(
+            "1b deployed: LIVE HOMEPAGE DIFFERS FROM origin/main. "
+            "Either main has commits that were never deployed, or the live site "
+            "was uploaded by hand from somewhere else. Deploy from main with "
+            "`sh tools/deploy.sh` before trusting any price on the store."
+        )
+
+
 def main():
     html = pathlib.Path("index.html").read_text(encoding="utf-8")
 
@@ -61,6 +104,14 @@ def main():
     behind = len(sh("git", "log", "--oneline", "HEAD..origin/main").split("\n")) - 1
     ahead = len(sh("git", "log", "--oneline", "origin/main..HEAD").split("\n")) - 1
     (bad if behind else ok)(f"1 drift: {behind} behind main, {ahead} ahead")
+
+    # 1b. Is main actually deployed?
+    # Until 17 Dec 2026 no cloud session could reach pinkleaf.co.il, so "did it
+    # ship" could only be answered from the Netlify dashboard or by asking Kat.
+    # A session whose network policy allows the domain can answer it here.
+    # Netlify's pretty-URL post-processing rewrites href quoting and strips
+    # ".html", so compare on normalised text, never on a checksum of the file.
+    live_main_check(ahead)
 
     # 2. Schema against store
     pm = re.search(r"const ITEM_PRICES = \{(.*?)\n        \};", html, re.S)
