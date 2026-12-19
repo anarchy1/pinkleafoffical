@@ -92,6 +92,35 @@ Re-test in a real browser after changing storage, import or the photo pipeline.
 `node --check` does not catch a logic inversion, and this app has no server to
 notice one.
 
+## Phone behaviour, and why each of these is in the code
+
+Added 19 Dec 2026, after testing against emulated Pixel 7 and iPhone 13.
+
+1. **EXIF orientation.** `createImageBitmap` ignores EXIF by default, so every
+   photo taken in any orientation but one landed sideways. It now passes
+   `imageOrientation: 'from-image'`, with the plain call as a fallback.
+2. **iOS storage eviction.** Safari clears a site's storage after about seven
+   days without a visit, and a site added to the Home Screen is exempt. On an
+   iPhone, installing is therefore not a convenience, it is what stops her
+   records being deleted. The app says so, at the top, until it is installed.
+3. **Getting the backup out.** On an iPhone, and in any installed app, a
+   download link either does nothing or strands the file inside the app.
+   `saveFile()` uses the share sheet there and an ordinary download on Android
+   and desktop, and reports which happened so the toast does not lie.
+4. **The Android back button.** Back is how you close things on a Samsung.
+   Without a history entry per drawer it closed the whole app mid-edit, and an
+   installed app has no tab to come back to.
+5. **Lazy photos.** Every photo is a separate IndexedDB read, so a few hundred
+   rows painted at once is what would make this feel slow. An
+   IntersectionObserver loads only what is near the screen. The print sheet
+   passes `eager` because it needs every image before the dialog opens.
+6. **16px fields.** iOS zooms the page in when a focused field is under 16px
+   and never zooms back out.
+7. **dvh.** `vh` is wrong while phone toolbars are moving.
+
+Backup freshness is tracked (`backedUpAt`, `backedUpRev`) and warned about,
+because there is no cloud copy by design.
+
 ## Not built yet
 
 - A private per-link catalogue she can send a customer. Today she prints to PDF

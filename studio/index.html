@@ -32,6 +32,9 @@ h2{font-size:1.1rem}
 h3{font-size:.95rem}
 small{color:var(--muted);font-size:.8rem}
 button,input,select,textarea{font:inherit;color:inherit}
+/* iOS zooms the page in when a focused field is under 16px and never zooms
+   back out, which leaves her scrolled sideways mid-form. Never go below. */
+input,select,textarea{font-size:16px}
 button{cursor:pointer;background:none;border:0;padding:0}
 
 /* ---- chrome ---- */
@@ -121,11 +124,11 @@ aside{
   display:flex;justify-content:center;align-items:flex-end;
 }
 aside>div{
-  background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;
+  background:var(--bg);width:100%;max-width:640px;max-height:94vh;max-height:94dvh;overflow-y:auto;
   border-radius:var(--radius) var(--radius) 0 0;padding:1rem .9rem calc(1.2rem + env(safe-area-inset-bottom));
   -webkit-overflow-scrolling:touch;
 }
-@media(min-width:700px){aside{align-items:center}aside>div{border-radius:var(--radius);max-height:88vh}}
+@media(min-width:700px){aside{align-items:center}aside>div{border-radius:var(--radius);max-height:88vh;max-height:88dvh}}
 .drawer-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;position:sticky;top:-1rem;background:var(--bg);padding:.4rem 0;z-index:2}
 .drawer-top .spacer{flex:1}
 .close{font-size:1.4rem;line-height:1;color:var(--muted);padding:.2rem .5rem}
@@ -166,6 +169,13 @@ pre.summary{
 }
 .note{background:var(--blush);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem;font-size:.84rem;margin-bottom:.7rem}
 .note strong{color:var(--mauve)}
+.note.warn{background:#FBEEDC;border-color:#e8d0a8;color:#5A3D12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .note.warn{background:#3B2E18;border-color:#5E4A24;color:#F0DDBE}}
+.note button{margin-top:.4rem}
+body.locked{overflow:hidden}
+aside{overscroll-behavior:contain}
+/* a tapped row should not linger highlighted after the drawer closes */
+.row,nav button,.filters button{-webkit-tap-highlight-color:transparent}
 .bigbtn{display:block;width:100%;text-align:center;margin-bottom:.5rem}
 #toast{
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1.2rem + env(safe-area-inset-bottom));
@@ -322,15 +332,52 @@ async function photoURL(id) {
   return u;
 }
 /* fills every <img data-photo="id"> that is on screen */
-async function paintPhotos(root) {
-  const nodes = (root || document).querySelectorAll('img[data-photo]');
-  for (const n of nodes) {
-    const id = n.getAttribute('data-photo');
-    n.removeAttribute('data-photo');
-    const u = await photoURL(id);
-    if (u) n.src = u;
-  }
+/* Each photo is a separate read out of IndexedDB, so painting a few hundred
+ * rows at once is what would make this feel slow on a phone. Only the ones
+ * near the screen are read; the rest wait until she scrolls to them.
+ * Pass eager for the print sheet, which needs every image present before the
+ * print dialog opens. */
+let photoObserver = null;
+async function fillPhoto(n) {
+  const id = n.getAttribute('data-photo');
+  if (!id) return;
+  n.removeAttribute('data-photo');
+  const u = await photoURL(id);
+  if (u) n.src = u;
 }
+async function paintPhotos(root, eager) {
+  const nodes = (root || document).querySelectorAll('img[data-photo]');
+  if (!nodes.length) return;
+  if (eager || typeof IntersectionObserver === 'undefined') {
+    for (const n of nodes) await fillPhoto(n);
+    return;
+  }
+  if (!photoObserver) {
+    photoObserver = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting) { photoObserver.unobserve(e.target); fillPhoto(e.target); }
+      }
+    }, { rootMargin: '400px 0px' });
+  }
+  nodes.forEach(n => photoObserver.observe(n));
+}
+
+/* ====================== install ====================== */
+/* Android and desktop Chrome offer a real install prompt, but only once the
+ * browser decides the app qualifies, and the event fires whenever it likes.
+ * Hold on to it and let her press Install when she is ready. iOS fires
+ * nothing at all, which is why the Home Screen instructions are written out
+ * by hand for that case. */
+let installPrompt = null, canInstall = false;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  canInstall = true;
+  if (document.getElementById('view')) render();
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null; canInstall = false; render();
+});
 
 /* ====================== state ====================== */
 const BLANK = { Plants: [], Orders: [], Expenses: [], Notes: [] };
@@ -420,9 +467,16 @@ async function persist() {
  * The canvas is asked for display-p3 where the browser supports it: her
  * photos are wide gamut and the pinks are the whole point of the plant. */
 async function storePhotoFile(file) {
-  let bitmap;
-  try { bitmap = await createImageBitmap(file); }
-  catch { throw new Error('That file is not an image the browser can read. Try a JPEG or PNG.'); }
+  /* imageOrientation 'from-image' is not optional on a phone. A camera
+   * records which way up it was held in EXIF rather than in the pixels, and
+   * the default here is to ignore EXIF, so without this a photo taken in any
+   * orientation but one lands in the catalogue lying on its side. */
+  let bitmap = null;
+  for (const opts of [{ imageOrientation: 'from-image' }, undefined]) {
+    try { bitmap = await createImageBitmap(file, opts); break; } catch { /* try the next */ }
+  }
+  if (!bitmap) throw new Error(
+    'The browser could not read that image. An iPhone HEIC file straight from the Files app can do this: share it as a JPEG, or take the photo with the Camera button here instead.');
   const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
   const c = document.createElement('canvas');
   c.width = Math.round(bitmap.width * scale);
@@ -536,6 +590,34 @@ async function zipRead(buffer) {
   return out;
 }
 
+/* True once the app is running from the home screen rather than in a tab. */
+const standalone = () =>
+  (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+  navigator.standalone === true;
+const isIOS = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/* Getting a file OUT of the app is the one thing that behaves differently on
+ * every phone, and it is the backup, so it has to work.
+ *   iPhone, and anything installed to the home screen: a plain download link
+ *   either does nothing or strands the file inside the app, so the share
+ *   sheet is the way out. From there she picks Files, Drive or WhatsApp.
+ *   Android and desktop: the ordinary download is better, it lands in
+ *   Downloads where she expects it.
+ * Returns what actually happened so the caller can tell her the truth. */
+async function saveFile(blob, name) {
+  const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share);
+  if (canShare && (isIOS() || standalone())) {
+    try { await navigator.share({ files: [file], title: name }); return 'shared'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  }
+  download(blob, name);
+  if (canShare) return 'downloaded-or-share';
+  return 'downloaded';
+}
+
 function download(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -573,8 +655,13 @@ async function makeBackup() {
     ...photos.sort((a, b) => a.name < b.name ? -1 : 1)
   ];
   const blob = zipStored(entries);
-  download(blob, 'pinkleaf-backup-' + stamp + '.zip');
-  return { files: entries.length, mb: (blob.size / 1048576).toFixed(1), missing };
+  const how = await saveFile(blob, 'pinkleaf-backup-' + stamp + '.zip');
+  if (how !== 'cancelled') {
+    DB.backedUpAt = new Date().toISOString();
+    DB.backedUpRev = DB.rev;
+    try { await kvPut('db', DB); } catch { /* the backup itself is already out */ }
+  }
+  return { files: entries.length, mb: (blob.size / 1048576).toFixed(1), missing, how };
 }
 
 /* Import accepts: this app's backup zip, the old ChatGPT app's export zip,
@@ -652,12 +739,45 @@ async function storageReport() {
       if (e.quota != null) quota = (e.quota / 1048576).toFixed(0) + ' MB';
     }
   } catch {}
+  let persisted = null;
+  try { if (navigator.storage && navigator.storage.persisted) persisted = await navigator.storage.persisted(); } catch {}
   const keys = await photoKeys();
-  return { used, quota, photos: keys.length };
+  return { used, quota, photos: keys.length, persisted };
 }
+
+/* ====================== the Android back button ====================== */
+/* On a Samsung the back gesture is how you close things. Without this it
+ * closes the whole app instead, halfway through editing a plant, and an
+ * installed app has no tab to come back to. Each open drawer puts one entry
+ * on the history stack and back takes it off again. */
+let drawerDepth = 0;
+function syncHistory() {
+  const open = !!(editing || showOrder);
+  if (open && !drawerDepth) {
+    try { history.pushState({ pinkleaf: 'drawer' }, ''); drawerDepth = 1; } catch { drawerDepth = 0; }
+  } else if (!open && drawerDepth) {
+    /* Closed by something other than the back button (saved, cancelled).
+     * Take our entry off the stack so her next back press does something
+     * she can see instead of being swallowed. */
+    drawerDepth = 0;
+    try { history.back(); } catch { /* nothing to go back to */ }
+  }
+}
+function closeDrawers() {
+  if (drawerDepth) { history.back(); return; }  // popstate does the closing
+  editing = null; editKind = null; showOrder = null;
+  render();
+}
+window.addEventListener('popstate', () => {
+  if (editing || showOrder) {
+    editing = null; editKind = null; showOrder = null; drawerDepth = 0;
+    render();
+  }
+});
 
 /* ====================== render ====================== */
 function render() {
+  syncHistory();
   document.getElementById('nav').innerHTML = TABS.map((t, i) =>
     `<button data-tab="${i}" class="${i === tab ? 'active' : ''}">${t}</button>`).join('');
   document.getElementById('revline').textContent =
@@ -680,10 +800,42 @@ function render() {
   if (tab === 6) refreshStorage();
 }
 
+/* The two things that actually lose her work, said once, at the top, and
+ * nowhere else. Neither is a nag: each one disappears the moment it is done.
+ *
+ * 1. Not installed on an iPhone. Safari clears a site's storage after about
+ *    seven days without a visit. A site added to the Home Screen is exempt.
+ *    So on an iPhone, installing is not a convenience, it is what stops the
+ *    records being deleted while she is in hospital.
+ * 2. No recent backup. There is no cloud copy by design, so the zip is the
+ *    only thing standing between a dropped phone and starting again. */
+function warnings() {
+  const out = [];
+  if (isIOS() && !standalone()) out.push(
+    `<div class="note warn"><strong>Add this to your Home Screen.</strong> Until you do, the iPhone treats it as just another website and can delete everything in it after about a week of not opening it. Installed, it is left alone.<br>
+     In Safari: the <strong>Share</strong> button at the bottom, scroll down, <strong>Add to Home Screen</strong>, then open it from the new icon.
+     <button class="outline" data-act="install-help" style="margin-top:.5rem">Show me</button></div>`);
+  else if (canInstall) out.push(
+    `<div class="note"><strong>Install Pink Leaf on this phone</strong> so it opens from your home screen and works with no signal.
+     <button class="outline" data-act="install" style="margin-top:.5rem">Install</button></div>`);
+
+  const n = DB.data.Plants.length + DB.data.Orders.length;
+  if (n > 0) {
+    const last = DB.backedUpAt ? new Date(DB.backedUpAt) : null;
+    const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
+    const behind = DB.backedUpRev != null ? DB.rev - DB.backedUpRev : null;
+    if (!last) out.push(
+      `<div class="note warn"><strong>No backup yet.</strong> Nothing here is in the cloud, on purpose. If this phone is lost, so is everything in it. <button class="outline" data-act="go-backup" style="margin-top:.5rem">Back up now</button></div>`);
+    else if (days >= 7 || (behind != null && behind >= 25)) out.push(
+      `<div class="note warn"><strong>Last backup was ${days === 0 ? 'today but ' + behind + ' changes ago' : days + ' day' + (days === 1 ? '' : 's') + ' ago'}${behind > 0 && days !== 0 ? ', ' + behind + ' changes ago' : ''}.</strong> <button class="outline" data-act="go-backup" style="margin-top:.5rem">Back up now</button></div>`);
+  }
+  return out.join('');
+}
+
 function head() {
   const k = KEY_OF[tab];
   const count = k ? DB.data[k].length : 0;
-  return `<div class="head"><div>
+  return warnings() + `<div class="head"><div>
       <h1>${TITLES[tab]}</h1>
       <small dir="ltr">${k ? count + ' ' + (tab === 0 ? 'plants' : k.toLowerCase()) + ' · ' : ''}<span dir="rtl">${SUBS[tab]}</span></small>
     </div><div class="spacer"></div>
@@ -786,8 +938,11 @@ function viewBackup() {
   return head() + `
   <div class="note"><strong>These records live on this device only.</strong> Nothing is uploaded, and there is no account to lose access to. That also means a lost or wiped phone loses the records, so take a backup regularly and keep a copy somewhere else.</div>
   <h3>Back up</h3>
-  <button class="primary bigbtn" data-act="backup">Download backup zip</button>
-  <small>One zip: every record plus every photo. Keep it in Drive, iCloud or anywhere off this phone.</small>
+  <button class="primary bigbtn" data-act="backup">Back up now</button>
+  <small>One zip: every record plus every photo.
+  On an iPhone this opens the share sheet, so send it to Files, Drive or your own WhatsApp.
+  On Android it lands in Downloads. Either way, <strong>get the copy off this phone</strong>.</small>
+  <div id="lastbackup"></div>
   <h3 style="margin-top:1.2rem">Restore or import</h3>
   <label class="picker bigbtn">Import a backup or export zip<input type="file" accept=".zip,.json,application/zip,application/json" data-import="replace"></label>
   <small>Takes this app's backup zip, the export zip from the old ChatGPT app, or a bare records.json. <strong>Replaces everything currently here.</strong></small>
@@ -796,6 +951,21 @@ function viewBackup() {
   <h3 style="margin-top:1.2rem">Customer catalogue</h3>
   <button class="outline bigbtn" data-act="print">Print or save the catalogue as PDF</button>
   <small>Only plants marked Available and approved for the customer catalogue, with a photo and a price.</small>
+  <h3 style="margin-top:1.2rem" id="installhelp">Install on your phone</h3>
+  ${standalone()
+    ? `<div class="note"><strong>Installed.</strong> This is running from your home screen, which is what you want: the phone leaves its storage alone and it opens with no signal.</div>`
+    : `<div class="note">Running in the browser. It works, but install it: on an iPhone that is also what stops the phone deleting your records.</div>
+       ${canInstall ? `<button class="primary bigbtn" data-act="install">Install Pink Leaf</button>` : ''}`}
+  <p><strong>iPhone, in Safari.</strong> Chrome on an iPhone cannot do this, it has to be Safari.</p>
+  <ol><li>Open this page in Safari.</li>
+      <li>Tap <strong>Share</strong>, the square with the arrow at the bottom.</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>From now on open it from the Pink Leaf icon, not from Safari.</li></ol>
+  <p><strong>Samsung or any Android, in Chrome.</strong></p>
+  <ol><li>Open this page in Chrome.</li>
+      <li>Use the <strong>Install</strong> button above if it is showing, or the three dots menu, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+      <li>Open it from the new icon.</li></ol>
+  <small>Samsung Internet works too: the menu, then Add page to, then Home screen.</small>
   <h3 style="margin-top:1.2rem">This device</h3>
   <div id="storage"><small>checking…</small></div>
   <h3 style="margin-top:1.2rem">Housekeeping</h3>
@@ -808,7 +978,14 @@ async function refreshStorage() {
   const el = document.getElementById('storage');
   if (!el) return;
   const s = await storageReport();
+  const lb = document.getElementById('lastbackup');
+  if (lb) {
+    lb.innerHTML = DB.backedUpAt
+      ? `<small>Last backup ${new Date(DB.backedUpAt).toLocaleString('en-GB')}${DB.backedUpRev != null && DB.rev > DB.backedUpRev ? ' · <strong>' + (DB.rev - DB.backedUpRev) + ' change(s) since</strong>' : ' · up to date'}</small>`
+      : `<small><strong>Never backed up from this device.</strong></small>`;
+  }
   el.innerHTML = `<small>${s.photos} photo(s) stored${s.used ? ' · about ' + s.used + ' used' : ''}${s.quota ? ' of roughly ' + s.quota + ' available' : ''}.<br>
+    ${standalone() ? 'Installed to the home screen.' : 'Running in a browser tab.'} ${s.persisted === true ? 'Storage marked persistent.' : s.persisted === false ? 'Storage not marked persistent, so install it.' : ''}<br>
     Saved revision ${DB.rev}${DB.savedAt ? ' · last saved ' + new Date(DB.savedAt).toLocaleString('en-GB') : ''}</small>`;
 }
 
@@ -821,7 +998,7 @@ async function buildPrint() {
     <div class="pgrid">${items.map(i =>
       `<figure><img data-photo="${esc(i.pics[0])}" alt=""><figcaption>${esc(i.name)}<br>${money(i.price)}</figcaption></figure>`).join('')}</div>
     <div class="foot">המחירים לפי הצמח עצמו. צמח קטן יותר, מחיר נמוך יותר.</div>`;
-  await paintPhotos(el);
+  await paintPhotos(el, true);
 }
 
 /* ====================== drawers ====================== */
@@ -1051,10 +1228,7 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-tab],[data-add],[data-filter],[data-open],[data-go],[data-cancel],[data-save],[data-delete],[data-delline],[data-unit],[data-zoom],[data-act],[data-closeorder],[data-copyorder],[data-shareorder],[data-backdrop]');
   if (!t) return;
 
-  if (t.hasAttribute('data-backdrop') && ev.target === t) {
-    if (editing) { editing = null; editKind = null; }
-    showOrder = null; render(); return;
-  }
+  if (t.hasAttribute('data-backdrop') && ev.target === t) { closeDrawers(); return; }
   if (t.hasAttribute('data-tab')) {
     tab = Number(t.dataset.tab); filter = 'All'; query = ''; genus = 'All genera'; render(); return;
   }
@@ -1069,7 +1243,7 @@ document.addEventListener('click', async ev => {
     if (x) startEdit(k, x);
     return;
   }
-  if (t.hasAttribute('data-cancel')) { editing = null; editKind = null; render(); return; }
+  if (t.hasAttribute('data-cancel')) { closeDrawers(); return; }
   if (t.hasAttribute('data-save')) { await saveEditing(false); return; }
   if (t.hasAttribute('data-delete')) {
     if (confirm('Delete this record?' + (editKind === 'Orders' ? ' Counted stock will be restored.' : ''))) await saveEditing(true);
@@ -1078,7 +1252,7 @@ document.addEventListener('click', async ev => {
   if (t.hasAttribute('data-delline')) {
     editing.lines.splice(Number(t.dataset.delline), 1); render(); return;
   }
-  if (t.hasAttribute('data-closeorder')) { showOrder = null; render(); return; }
+  if (t.hasAttribute('data-closeorder')) { closeDrawers(); return; }
   if (t.hasAttribute('data-copyorder')) {
     try { await navigator.clipboard.writeText(orderSummary(showOrder)); toast('Copied'); }
     catch { toast('Could not copy. Select the text instead.'); }
@@ -1131,10 +1305,37 @@ document.addEventListener('click', async ev => {
 
   if (t.hasAttribute('data-act')) {
     const act = t.dataset.act;
+    if (act === 'go-backup') { tab = 6; render(); return; }
+    if (act === 'install') {
+      if (!installPrompt) { toast('This browser is not offering an install right now.'); return; }
+      try {
+        installPrompt.prompt();
+        const r = await installPrompt.userChoice;
+        installPrompt = null;
+        if (r && r.outcome === 'accepted') { canInstall = false; toast('Installing…'); }
+        render();
+      } catch { toast('Could not start the install.'); }
+      return;
+    }
+    if (act === 'install-help') {
+      tab = 6; render();
+      const el = document.getElementById('installhelp');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (act === 'print') { await buildPrint(); window.print(); }
     else if (act === 'backup') {
       toast('Building backup…');
-      try { const r = await makeBackup(); toast('Backup ready · ' + r.files + ' files · ' + r.mb + ' MB' + (r.missing ? ' · ' + r.missing + ' photo(s) missing' : '')); }
+      try {
+        const r = await makeBackup();
+        if (r.how === 'cancelled') toast('Backup cancelled. Nothing was saved.');
+        else {
+          toast((r.how === 'shared' ? 'Backup sent to the share sheet' : 'Backup downloaded')
+            + ' · ' + r.files + ' files · ' + r.mb + ' MB'
+            + (r.missing ? ' · ' + r.missing + ' photo(s) missing' : ''));
+          render();
+        }
+      }
       catch (e) { alert('Backup failed: ' + (e && e.message ? e.message : e)); }
     } else if (act === 'prune') {
       const used = new Set((DB.data.Plants || []).flatMap(p =>
