@@ -1,0 +1,17 @@
+{
+  "name": "Pink Leaf Studio",
+  "short_name": "Pink Leaf",
+  "description": "Pink Leaf Botanical Studios: plant catalogue, orders and photos, kept on this device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF1ED",
+  "theme_color": "#ECA9A5",
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

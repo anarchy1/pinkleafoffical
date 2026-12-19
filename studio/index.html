@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pink Leaf Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pink Leaf">
+<meta name="theme-color" content="#ECA9A5">
+<style>
+:root{
+  --rose:#ECA9A5; --mauve:#916065; --on-rose:#5E3540; --blush:#FBF1ED;
+  --ink:#2E2024; --muted:#7A6A6E; --line:#E4D2CC; --bg:#FFFDFC; --card:#FFFFFF;
+  --ok:#2F6B4F; --warn:#8A5A1E; --bad:#8E2F3A;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+h1,h2,h3{margin:0 0 .4rem;font-weight:650;letter-spacing:-.01em}
+h1{font-size:1.35rem}
+h2{font-size:1.1rem}
+h3{font-size:.95rem}
+small{color:var(--muted);font-size:.8rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+
+/* ---- chrome ---- */
+header{
+  position:sticky;top:0;z-index:30;background:var(--blush);
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);
+}
+.bar{display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem}
+.bar img{width:34px;height:34px;border-radius:50%;display:block}
+.bar .who{font-weight:650;color:var(--mauve);font-size:.95rem}
+.bar .spacer{flex:1}
+.bar .store{font-size:.72rem;color:var(--muted);text-align:right;line-height:1.25}
+nav{display:flex;gap:.25rem;overflow-x:auto;padding:0 .5rem .45rem;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  white-space:nowrap;padding:.4rem .7rem;border-radius:var(--radius);
+  font-size:.86rem;color:var(--mauve);border:1px solid transparent;
+}
+nav button.active{background:var(--rose);color:var(--on-rose);font-weight:650}
+
+main{padding:.85rem .75rem 5rem;max-width:960px;margin:0 auto}
+.head{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.75rem}
+.head .spacer{flex:1}
+.primary{
+  background:var(--rose);color:var(--on-rose);font-weight:650;
+  padding:.55rem .9rem;border-radius:var(--radius);border:1px solid #d9928e;
+}
+.outline{
+  background:var(--card);color:var(--mauve);border:1px solid var(--line);
+  padding:.45rem .75rem;border-radius:var(--radius);font-size:.86rem;
+}
+.danger{color:var(--bad);border-color:#e0b7bb}
+
+.tools{display:flex;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap}
+.tools input,.tools select{
+  padding:.45rem .6rem;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--card);min-width:0;
+}
+.tools input{flex:1 1 11rem}
+.filters{display:flex;gap:.3rem;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{
+  white-space:nowrap;font-size:.78rem;padding:.3rem .6rem;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+}
+.filters button.chosen{background:var(--mauve);color:#fff;border-color:var(--mauve)}
+
+/* ---- rows ---- */
+.rows{display:flex;flex-direction:column;gap:.4rem}
+.row{
+  display:flex;align-items:center;gap:.65rem;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .65rem;
+  text-align:start;width:100%;
+}
+.row:active{background:var(--blush)}
+.thumb{width:52px;height:52px;object-fit:cover;border-radius:var(--radius);flex:none;background:var(--blush)}
+.thumb.empty{display:grid;place-items:center;color:var(--rose);font-size:1.2rem;border:1px dashed var(--line)}
+.row .main{flex:1;min-width:0}
+.row .main strong{display:block;font-weight:600;font-size:.92rem}
+.row .main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .end{text-align:end;flex:none;font-size:.85rem}
+.badge{
+  display:inline-block;font-size:.7rem;padding:.12rem .4rem;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--blush);color:var(--mauve);white-space:nowrap;
+}
+.badge.Available{background:#E6F2EA;color:var(--ok);border-color:#bcdcc8}
+.badge.Sold{background:#EFEAEB;color:var(--muted)}
+.badge.Needs{background:#FBEEDC;color:var(--warn);border-color:#e8d0a8}
+.badge.Delivery{background:#F7E3E5;color:var(--bad);border-color:#e0b7bb}
+.badge.Private{background:#EDE9F2;color:#5A4A72;border-color:#cfc6dd}
+.empty-state{text-align:center;color:var(--muted);padding:2.5rem 1rem}
+.empty-state p{margin:.5rem 0 1rem}
+
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-bottom:1rem}
+.metrics article{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem}
+.metrics article span{font-size:.75rem;color:var(--muted);display:block}
+.metrics article strong{font-size:1.15rem;display:block;margin-top:.15rem}
+.task{
+  display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:.55rem .7rem;margin-bottom:.4rem;font-size:.88rem;
+}
+.task span{display:block;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- drawer ---- */
+aside{
+  position:fixed;inset:0;z-index:50;background:rgba(46,32,36,.45);
+  display:flex;justify-content:center;align-items:flex-end;
+}
+aside>div{
+  background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;
+  border-radius:var(--radius) var(--radius) 0 0;padding:1rem .9rem calc(1.2rem + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling:touch;
+}
+@media(min-width:700px){aside{align-items:center}aside>div{border-radius:var(--radius);max-height:88vh}}
+.drawer-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;position:sticky;top:-1rem;background:var(--bg);padding:.4rem 0;z-index:2}
+.drawer-top .spacer{flex:1}
+.close{font-size:1.4rem;line-height:1;color:var(--muted);padding:.2rem .5rem}
+label.f{display:block;margin-bottom:.6rem;font-size:.82rem;color:var(--muted)}
+label.f input,label.f select,label.f textarea{
+  display:block;width:100%;margin-top:.2rem;padding:.5rem .6rem;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+}
+label.f textarea{min-height:4.5rem;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.footer-actions{display:flex;gap:.5rem;align-items:center;margin-top:.9rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.footer-actions .spacer{flex:1}
+
+/* ---- gallery ---- */
+.gallery{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.8rem}
+.pickers{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.picker{
+  display:inline-block;background:var(--card);border:1px solid var(--line);color:var(--mauve);
+  padding:.45rem .75rem;border-radius:var(--radius);font-size:.84rem;cursor:pointer;
+}
+.picker input{display:none}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem;margin-bottom:.5rem}
+.unit.cross{opacity:.55}
+.unit-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.unit-top .spacer{flex:1}
+.strip{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.35rem}
+.strip figure{margin:0;flex:none;width:84px}
+.strip img{width:84px;height:84px;object-fit:cover;border-radius:var(--radius);display:block;background:var(--blush)}
+.strip figcaption{display:flex;gap:.3rem;margin-top:.2rem}
+.strip figcaption button{font-size:.66rem;color:var(--mauve);text-decoration:underline}
+.zoom{background:rgba(46,32,36,.92);align-items:center}
+.zoom img{max-width:94vw;max-height:88vh;object-fit:contain;border-radius:var(--radius)}
+
+pre.summary{
+  white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:.7rem;font-size:.84rem;font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+.note{background:var(--blush);border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .7rem;font-size:.84rem;margin-bottom:.7rem}
+.note strong{color:var(--mauve)}
+.bigbtn{display:block;width:100%;text-align:center;margin-bottom:.5rem}
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1.2rem + env(safe-area-inset-bottom));
+  background:var(--on-rose);color:#fff;padding:.5rem .9rem;border-radius:var(--radius);
+  font-size:.85rem;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;
+}
+#toast.on{opacity:1}
+
+/* ---- print: the customer catalogue ---- */
+.printonly{display:none}
+@media print{
+  header,nav,main,aside,#toast{display:none !important}
+  .printonly{display:block}
+  @page{margin:14mm}
+  body{background:#fff}
+  .printonly h2{text-align:center;color:#916065;margin-bottom:.2rem}
+  .printonly .sub{text-align:center;color:#7A6A6E;font-size:.8rem;margin-bottom:1rem}
+  .printonly .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm 6mm}
+  .printonly figure{margin:0;break-inside:avoid}
+  .printonly img{width:100%;height:46mm;object-fit:cover}
+  .printonly figcaption{font-size:.72rem;margin-top:.2rem;text-align:center}
+  .printonly .foot{margin-top:8mm;text-align:center;font-size:.7rem;color:#7A6A6E}
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --blush:#2A1F22; --ink:#F3E9E6; --muted:#B6A3A7; --line:#4A3A3E;
+    --bg:#1C1518; --card:#251C1F; --on-rose:#2E2024;
+    --ok:#7FC79E; --warn:#E0B778; --bad:#E79AA4;
+  }
+  :root:not([data-theme="light"]) .badge.Available{background:#1E3A2A;border-color:#2F5E43}
+  :root:not([data-theme="light"]) .badge.Needs{background:#3B2E18;border-color:#5E4A24}
+  :root:not([data-theme="light"]) .badge.Delivery{background:#3B1F23;border-color:#5E3037}
+  :root:not([data-theme="light"]) .badge.Private{background:#2A2436;border-color:#453B59}
+  :root:not([data-theme="light"]) .badge.Sold{background:#2B2426}
+}
+</style>
+</head>
+<body>
+
+<div class="printonly" id="print"></div>
+
+<header>
+  <div class="bar">
+    <img src="logo.png" alt="Pink Leaf Botanical Studios">
+    <div>
+      <div class="who">Pink Leaf Studio</div>
+      <small id="revline">opening…</small>
+    </div>
+    <div class="spacer"></div>
+    <div class="store" id="storeline"></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+
+<main id="view"><p>Opening Pink Leaf…</p></main>
+<div id="drawer"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ *
+ * Pink Leaf Studio: Kat's own plant and order book.
+ *
+ * Everything lives on this device. There is no account, no server and
+ * nobody else's sign-in between her and her records. The records are in
+ * IndexedDB; the photos are blobs beside them. Backup writes one zip she
+ * keeps herself, and the same zip (or the export from the old
+ * ChatGPT-hosted app) reads straight back in.
+ *
+ * The data shape is deliberately identical to the old app's, so an export
+ * from it imports with nothing lost:
+ *   Plants   [{id,name,he,price,extra,status,stock,notes,photo,units:[
+ *              {id,num,pics:[photoId],price,sold,pub,order}]}]
+ *   Orders   [{id,date,name,phone,lines:[{id,unit,name,price,qty,pre}],
+ *              payment,payBy,refund,shipping,method,status,tracking,
+ *              address,message,notes,returned,problem}]
+ *   Expenses [{id,name,amount,date,notes}]
+ *   Notes    [{id,name,type,status,date,notes}]
+ * ------------------------------------------------------------------ */
+
+/* ====================== storage ====================== */
+const IDB_NAME = 'pinkleaf-studio', IDB_VER = 1;
+let _db = null;
+function idb() {
+  if (_db) return _db;
+  _db = new Promise((res, rej) => {
+    const r = indexedDB.open(IDB_NAME, IDB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+      if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos');
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return _db;
+}
+async function kvGet(k) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const r = d.transaction('kv').objectStore('kv').get(k);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function kvPut(k, v) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const t = d.transaction('kv', 'readwrite');
+    t.objectStore('kv').put(v, k);
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+async function photoPut(id, blob) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const t = d.transaction('photos', 'readwrite');
+    t.objectStore('photos').put(blob, id);
+    t.oncomplete = () => res(id); t.onerror = () => rej(t.error);
+  });
+}
+async function photoGet(id) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const r = d.transaction('photos').objectStore('photos').get(id);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function photoKeys() {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const r = d.transaction('photos').objectStore('photos').getAllKeys();
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function photoDel(ids) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const t = d.transaction('photos', 'readwrite'), s = t.objectStore('photos');
+    ids.forEach(i => s.delete(i));
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+
+/* object URLs, made once per photo and kept for the session */
+const urlCache = new Map();
+async function photoURL(id) {
+  if (!id) return '';
+  if (urlCache.has(id)) return urlCache.get(id);
+  const b = await photoGet(id);
+  if (!b) return '';
+  const u = URL.createObjectURL(b);
+  urlCache.set(id, u);
+  return u;
+}
+/* fills every <img data-photo="id"> that is on screen */
+async function paintPhotos(root) {
+  const nodes = (root || document).querySelectorAll('img[data-photo]');
+  for (const n of nodes) {
+    const id = n.getAttribute('data-photo');
+    n.removeAttribute('data-photo');
+    const u = await photoURL(id);
+    if (u) n.src = u;
+  }
+}
+
+/* ====================== state ====================== */
+const BLANK = { Plants: [], Orders: [], Expenses: [], Notes: [] };
+let DB = { rev: 0, data: structuredClone(BLANK) };
+let tab = 0, filter = 'All', query = '', genus = 'All genera';
+let editing = null, editKind = null, showOrder = null;
+
+const TABS = ['Catalog', 'Orders', 'Deliveries', 'Expenses', 'Notes', 'Dashboard', 'Backup'];
+const KEY_OF = ['Plants', 'Orders', 'Orders', 'Expenses', 'Notes', null, null];
+const TITLES = ['Plant catalog', 'Orders', 'Deliveries', 'Expenses', 'Follow-ups', 'Dashboard', 'Backup and restore'];
+const SUBS = ['קטלוג צמחים', 'הזמנות', 'משלוחים', 'הוצאות', 'מעקב ספקים ושליחים', 'סקירה כללית', 'גיבוי'];
+const ADDS = ['Add plant', 'New order', 'New order', 'Add expense', 'Add note', null, null];
+
+const PLANT_STATUS = ['Needs review', 'Private', 'Available', 'Pre-order', 'Sold'];
+const DELIVERY_STATUS = ['Preparing', 'Shipped', 'Delivered', 'Delivery issue', 'Cancelled'];
+const PAY_METHODS = ['Bit', 'PayBox', 'Card', 'Cash', 'Bank transfer', 'Other'];
+
+/* ====================== helpers ====================== */
+const money = n => '₪' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const sum = (a, f) => a.reduce((s, x) => s + Number(f(x) || 0), 0);
+const orderTotal = o => sum(o.lines || [], l => l.qty * l.price) + Number(o.shipping || 0);
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' });
+const live = p => (p.units || []).filter(u => !u.sold);
+const cover = p => (live(p)[0] && live(p)[0].pics[0]) || (p.units && p.units[0] && p.units[0].pics[0]) || p.photo || '';
+const unitLabel = (p, u) => p.name + ' #' + String(u.num).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    }));
+
+function priceLabel(p) {
+  if (!p.price) return 'Set price';
+  const from = p.extra === 'From' ? 'From ' : '';
+  const upper = p.extra && p.extra !== 'From' ? ' / ' + money(p.extra) : '';
+  return from + money(p.price) + upper;
+}
+const payment = o => Number(o.refund) > 0
+  ? (Number(o.refund) >= orderTotal(o) ? 'Refunded' : 'Partial refund')
+  : o.payment;
+
+/* plants approved for the customer catalogue */
+const catalogItems = plants => (plants || []).flatMap(p => p.status !== 'Available' ? [] :
+  live(p).filter(u => u.pub === true && u.pics.length && Number(u.price || p.price) > 0)
+    .map(u => ({ name: unitLabel(p, u), price: u.price || p.price, pics: u.pics })));
+
+function orderSummary(o) {
+  return [
+    'Pink Leaf Botanical Studios 🌿',
+    o.name + ' · #' + o.id.slice(0, 6) + ' · ' + o.date,
+    ...(o.lines || []).map(l => l.name + ' × ' + l.qty + ' - ' + money(l.price * l.qty)),
+    (o.method ? o.method + ' · ' : '') + 'משלוח ' + money(o.shipping),
+    o.address,
+    'Total / סה״כ ' + money(orderTotal(o)),
+    payment(o) + (o.payBy ? ' ' + o.payBy : ''),
+    Number(o.refund) ? 'החזר ' + money(o.refund) + ' · Net ' + money(orderTotal(o) - o.refund) : '',
+    o.tracking ? 'Tracking / מעקב ' + o.tracking : '',
+    o.message
+  ].filter(Boolean).join('\n');
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* ====================== save ====================== */
+let saving = false;
+async function persist() {
+  saving = true;
+  try {
+    DB.rev = (DB.rev || 0) + 1;
+    DB.savedAt = new Date().toISOString();
+    await kvPut('db', DB);
+  } catch (e) {
+    alert('Could not save to this device. If the browser is in private mode, or storage is full, the records cannot be kept here.\n\n' + (e && e.message ? e.message : e));
+    throw e;
+  } finally { saving = false; }
+}
+
+/* ====================== photos ====================== */
+/* Resized to 1800px on the long edge at quality .9, exactly as the old app
+ * did, so photos already in her records and photos added here match.
+ * The canvas is asked for display-p3 where the browser supports it: her
+ * photos are wide gamut and the pinks are the whole point of the plant. */
+async function storePhotoFile(file) {
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); }
+  catch { throw new Error('That file is not an image the browser can read. Try a JPEG or PNG.'); }
+  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bitmap.width * scale);
+  c.height = Math.round(bitmap.height * scale);
+  let ctx = null;
+  try { ctx = c.getContext('2d', { colorSpace: 'display-p3' }); } catch { ctx = null; }
+  if (!ctx) ctx = c.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+  bitmap.close && bitmap.close();
+  const blob = await new Promise((res, rej) =>
+    c.toBlob(b => b ? res(b) : rej(new Error('Could not process that photo.')), 'image/jpeg', 0.9));
+  const id = uuid();
+  await photoPut(id, blob);
+  return id;
+}
+
+/* ====================== zip (write) ====================== */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let i = 0; i < 8; i++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function zipStored(entries) {
+  const u16 = n => [n & 0xff, (n >>> 8) & 0xff];
+  const u32 = n => [n & 0xff, (n >>> 8) & 0xff, (n >>> 16) & 0xff, (n >>> 24) & 0xff];
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const e of entries) {
+    const nameBytes = enc.encode(e.name);
+    const crc = crc32(e.bytes), size = e.bytes.length;
+    const local = new Uint8Array([
+      0x50, 0x4b, 0x03, 0x04, ...u16(20), ...u16(0x0800), ...u16(0),
+      ...u16(dosTime), ...u16(dosDate), ...u32(crc), ...u32(size), ...u32(size),
+      ...u16(nameBytes.length), ...u16(0)
+    ]);
+    parts.push(local, nameBytes, e.bytes);
+    central.push(new Uint8Array([
+      0x50, 0x4b, 0x01, 0x02, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0),
+      ...u16(dosTime), ...u16(dosDate), ...u32(crc), ...u32(size), ...u32(size),
+      ...u16(nameBytes.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+      ...u32(0), ...u32(offset), ...nameBytes
+    ]));
+    offset += local.length + nameBytes.length + size;
+  }
+  const centralSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array([
+    0x50, 0x4b, 0x05, 0x06, ...u16(0), ...u16(0),
+    ...u16(entries.length), ...u16(entries.length),
+    ...u32(centralSize), ...u32(offset), ...u16(0)
+  ]);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+/* ====================== zip (read) ====================== */
+/* Reads both shapes this app has to accept: the store-only zip written
+ * above, and anything a normal zip tool produced (deflate). */
+async function zipRead(buffer) {
+  const dv = new DataView(buffer), bytes = new Uint8Array(buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0 && i >= bytes.length - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('That file is not a zip, or it is damaged.');
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const out = [];
+  const dec = new TextDecoder();
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Damaged zip directory.');
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    if (dv.getUint32(localOff, true) !== 0x04034b50) throw new Error('Damaged zip entry: ' + name);
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const start = localOff + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(start, start + compSize);
+    let data;
+    if (method === 0) {
+      data = raw;
+    } else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined')
+        throw new Error('This browser cannot open compressed zips. Open the zip on a computer and import records.json instead.');
+      const ds = new DecompressionStream('deflate-raw');
+      const blob = new Blob([raw]);
+      data = new Uint8Array(await new Response(blob.stream().pipeThrough(ds)).arrayBuffer());
+    } else {
+      throw new Error('Unsupported compression in ' + name);
+    }
+    out.push({ name, bytes: data });
+  }
+  return out;
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+/* ====================== backup ====================== */
+async function makeBackup() {
+  const enc = new TextEncoder();
+  const ids = [...new Set((DB.data.Plants || []).flatMap(p =>
+    (p.units || []).flatMap(u => u.pics || []).concat(p.photo ? [p.photo] : [])))].filter(Boolean);
+  const photos = [];
+  let missing = 0;
+  for (const id of ids) {
+    const b = await photoGet(id);
+    if (!b) { missing++; continue; }
+    photos.push({ name: 'photos/' + id + '.jpg', bytes: new Uint8Array(await b.arrayBuffer()) });
+  }
+  const stamp = today();
+  const readme =
+    'Pink Leaf Botanical Studios\n' +
+    'Backup taken ' + new Date().toString() + '\n' +
+    'Record revision: ' + DB.rev + '\n\n' +
+    'records.json  every plant, order, expense and note, exactly as the app holds them.\n' +
+    '              Photo fields hold a photo id; the matching file is photos/<id>.jpg.\n' +
+    'photos/       ' + photos.length + ' photo file(s).\n' +
+    (missing ? '\nWARNING: ' + missing + ' photo(s) referenced by the records were not on this device.\n' : '') +
+    '\nImport this zip back into Pink Leaf Studio to restore everything.\n' +
+    'Keep a copy somewhere other than the phone it came from.\n';
+  const entries = [
+    { name: 'README.txt', bytes: enc.encode(readme) },
+    { name: 'records.json', bytes: enc.encode(JSON.stringify(DB.data, null, 1)) },
+    ...photos.sort((a, b) => a.name < b.name ? -1 : 1)
+  ];
+  const blob = zipStored(entries);
+  download(blob, 'pinkleaf-backup-' + stamp + '.zip');
+  return { files: entries.length, mb: (blob.size / 1048576).toFixed(1), missing };
+}
+
+/* Import accepts: this app's backup zip, the old ChatGPT app's export zip,
+ * or a bare records.json. Photo references in the old app read
+ * "/api?photo=<uuid>"; they are rewritten to the bare id. */
+async function importArchive(file, mode) {
+  const name = (file.name || '').toLowerCase();
+  let records = null, photoFiles = [];
+  if (name.endsWith('.json')) {
+    records = JSON.parse(new TextDecoder().decode(await file.arrayBuffer()));
+  } else {
+    const entries = await zipRead(await file.arrayBuffer());
+    const rec = entries.find(e => e.name.replace(/^.*\//, '') === 'records.json');
+    if (!rec) throw new Error('No records.json inside that zip.');
+    records = JSON.parse(new TextDecoder().decode(rec.bytes));
+    photoFiles = entries.filter(e => /(^|\/)photos\//.test(e.name) && !e.name.endsWith('/'));
+  }
+  if (records && records.data && records.data.Plants) records = records.data;
+  if (!records || !Array.isArray(records.Plants))
+    throw new Error('That file has no plant records in it.');
+
+  for (const k of ['Plants', 'Orders', 'Expenses', 'Notes'])
+    if (!Array.isArray(records[k])) records[k] = [];
+
+  /* photos in, keyed by the id in their filename */
+  let stored = 0;
+  for (const f of photoFiles) {
+    const base = f.name.replace(/^.*\//, '').replace(/\.[a-z0-9]+$/i, '');
+    if (!base) continue;
+    await photoPut(base, new Blob([f.bytes], { type: 'image/jpeg' }));
+    stored++;
+  }
+  /* rewrite "/api?photo=<id>" and any other url form down to the bare id */
+  const fix = s => {
+    if (typeof s !== 'string') return s;
+    const m = s.match(/photo=([A-Za-z0-9-]{8,})/);
+    if (m) return m[1];
+    const n = s.match(/([A-Za-z0-9-]{8,})\.(jpe?g|png|webp)$/i);
+    if (n && s.includes('/')) return n[1];
+    return s;
+  };
+  for (const p of records.Plants) {
+    if (p.photo) p.photo = fix(p.photo);
+    for (const u of p.units || []) u.pics = (u.pics || []).map(fix);
+  }
+
+  if (mode === 'merge') {
+    const d = DB.data;
+    let added = 0, updated = 0;
+    for (const k of ['Plants', 'Orders', 'Expenses', 'Notes']) {
+      const byId = new Map(d[k].map(x => [x.id, x]));
+      for (const x of records[k]) {
+        if (byId.has(x.id)) { Object.assign(byId.get(x.id), x); updated++; }
+        else { d[k].push(x); added++; }
+      }
+    }
+    await persist();
+    return { photos: stored, added, updated, mode };
+  }
+  DB.data = records;
+  await persist();
+  return {
+    photos: stored, mode: 'replace',
+    plants: records.Plants.length, orders: records.Orders.length,
+    expenses: records.Expenses.length, notes: records.Notes.length
+  };
+}
+
+async function storageReport() {
+  let used = '', quota = '';
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const e = await navigator.storage.estimate();
+      if (e.usage != null) used = (e.usage / 1048576).toFixed(0) + ' MB';
+      if (e.quota != null) quota = (e.quota / 1048576).toFixed(0) + ' MB';
+    }
+  } catch {}
+  const keys = await photoKeys();
+  return { used, quota, photos: keys.length };
+}
+
+/* ====================== render ====================== */
+function render() {
+  document.getElementById('nav').innerHTML = TABS.map((t, i) =>
+    `<button data-tab="${i}" class="${i === tab ? 'active' : ''}">${t}</button>`).join('');
+  document.getElementById('revline').textContent =
+    DB.data.Plants.length + ' plants · saved on this device';
+  const pub = catalogItems(DB.data.Plants).length;
+  document.getElementById('storeline').innerHTML =
+    'Customer catalogue<br><strong>' + pub + '</strong> approved';
+
+  const v = document.getElementById('view');
+  if (tab === 5) v.innerHTML = viewDashboard();
+  else if (tab === 6) v.innerHTML = viewBackup();
+  else v.innerHTML = viewList();
+
+  document.getElementById('drawer').innerHTML =
+    editing ? drawerEdit() : (showOrder ? drawerOrder() : '');
+
+  paintPhotos(v);
+  paintPhotos(document.getElementById('drawer'));
+  buildPrint();
+  if (tab === 6) refreshStorage();
+}
+
+function head() {
+  const k = KEY_OF[tab];
+  const count = k ? DB.data[k].length : 0;
+  return `<div class="head"><div>
+      <h1>${TITLES[tab]}</h1>
+      <small dir="ltr">${k ? count + ' ' + (tab === 0 ? 'plants' : k.toLowerCase()) + ' · ' : ''}<span dir="rtl">${SUBS[tab]}</span></small>
+    </div><div class="spacer"></div>
+    ${ADDS[tab] ? `<button class="primary" data-add="1">+ ${ADDS[tab]}</button>` : ''}</div>`;
+}
+
+function viewList() {
+  const k = KEY_OF[tab], plant = tab === 0, order = k === 'Orders', note = k === 'Notes';
+  const rows = listRows();
+  const filters = plant ? ['All', 'Needs review', 'Private', 'Available', 'Pre-order', 'Sold']
+    : order ? ['All', 'Unpaid', 'Paid', 'Pre-order', 'Shipped', 'Delivered', 'Delivery issue', 'Refunded']
+    : note ? ['All', 'Open', 'Supplier', 'Courier', 'Done'] : ['All'];
+  const genera = ['All genera', ...new Set(DB.data.Plants.map(x => String(x.name).split(' ')[0]).filter(Boolean))];
+
+  return head() + `
+  <div class="tools">
+    <input id="q" placeholder="${plant ? 'Search plants…' : 'Search records…'}" value="${esc(query)}">
+    ${plant ? `<select id="genus">${genera.map(g => `<option ${g === genus ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
+  </div>
+  ${filters.length > 1 ? `<div class="filters">${filters.map(f =>
+    `<button data-filter="${esc(f)}" class="${filter === f ? 'chosen' : ''}">${esc(f)}${f === 'All' ? ' ' + DB.data[k].length : ''}</button>`).join('')}</div>` : ''}
+  <div class="rows">${rows.length ? rows.map(x => rowHTML(x)).join('') : ''}</div>
+  ${rows.length ? '' : `<div class="empty-state"><h3>Nothing here yet</h3>
+     <p>${plant ? 'Add a plant and photograph it.' : 'Nothing matches this filter.'}</p>
+     ${ADDS[tab] ? `<button class="outline" data-add="1">${ADDS[tab]}</button>` : ''}</div>`}`;
+}
+
+function listRows() {
+  const k = KEY_OF[tab], plant = tab === 0, order = k === 'Orders', note = k === 'Notes';
+  const matchesOrder = (o, f) => payment(o) === f || o.status === f ||
+    (f === 'Refunded' && Number(o.refund) > 0) ||
+    (f === 'Pre-order' && (o.lines || []).some(l => l.pre));
+  const matches = x => {
+    if (filter === 'All') return true;
+    if (plant) {
+      if (filter === 'Sold' && (x.units || []).some(u => u.sold)) return true;
+      return x.status === filter;
+    }
+    if (order) return matchesOrder(x, filter);
+    return x.status === filter || x.type === filter;
+  };
+  let rows = DB.data[k].filter(x => matches(x)
+    && (!plant || genus === 'All genera' || String(x.name).startsWith(genus + ' '))
+    && JSON.stringify(x).toLowerCase().includes(query.toLowerCase()));
+  if (tab === 2) rows = rows.filter(o => o.method || o.tracking || o.address || o.status !== 'Preparing');
+  return rows;
+}
+
+function rowHTML(x) {
+  const k = KEY_OF[tab], plant = tab === 0, order = k === 'Orders', note = k === 'Notes';
+  let thumb = '';
+  if (plant) {
+    const c = cover(x);
+    thumb = c ? `<img class="thumb" data-photo="${esc(c)}" alt="">`
+               : `<div class="thumb empty">+</div>`;
+  }
+  const he = plant ? (x.he || ({ Alocasia: 'אלוקסיה', Monstera: 'מונסטרה', Philodendron: 'פילודנדרון', Anthurium: 'אנתוריום' })[String(x.name).split(' ')[0]] || '')
+    : order ? x.date + ' · #' + String(x.id).slice(0, 6) : (x.date || '');
+  let end = '';
+  if (plant) end = `${priceLabel(x)}<br><small>${x.stock === '' || x.stock == null ? 'Uncounted' : x.stock + ' in stock'}</small>`;
+  else if (order) end = `${money(orderTotal(x))}<br><small>${esc(payment(x))}</small>`;
+  else if (note) end = `<small>${esc(x.type || '')}</small>`;
+  else end = money(x.amount);
+  const badge = (plant || order || note) && x.status
+    ? `<br><span class="badge ${esc(String(x.status).split(' ')[0])}">${esc(x.status)}</span>` : '';
+  return `<button class="row" data-open="${esc(x.id)}">
+    ${thumb}
+    <div class="main"><strong>${esc(x.name) || '(no name)'}</strong><small dir="auto">${esc(he)}</small></div>
+    <div class="end">${end}${badge}</div>
+  </button>`;
+}
+
+function viewDashboard() {
+  const o = DB.data.Orders;
+  const sales = sum(o.filter(x => x.payment === 'Paid'), orderTotal);
+  const refund = sum(o, x => x.refund);
+  const expenses = sum(DB.data.Expenses, x => x.amount);
+  const issue = o.filter(x => x.status === 'Delivery issue');
+  const unpaid = o.filter(x => x.payment === 'Unpaid');
+  const open = DB.data.Notes.filter(x => x.status === 'Open');
+  const uncounted = DB.data.Plants.filter(p => p.stock === '' || p.stock == null);
+  const unpriced = DB.data.Plants.filter(p => !Number(p.price));
+  const cards = [['Paid sales', sales], ['Refunds', refund], ['Expenses', expenses], ['Net cash flow', sales - refund - expenses]];
+  const tasks = [
+    ['Delivery issues', issue, 1, 'Delivery issue'],
+    ['Unpaid orders', unpaid, 1, 'Unpaid'],
+    ['Open follow-ups', open, 4, 'Open'],
+    ['Plants needing review', DB.data.Plants.filter(p => p.status === 'Needs review'), 0, 'Needs review'],
+    ['Plants with no price', unpriced, 0, 'All'],
+    ['Plants not counted', uncounted, 0, 'All']
+  ];
+  return head() + `<div class="metrics">${cards.map(([a, b]) =>
+    `<article><span>${a}</span><strong>${money(b)}</strong></article>`).join('')}</div>
+    <h2>Outstanding</h2>
+    ${tasks.map(([a, b, t, f]) => `<button class="task" data-go="${t}" data-gofilter="${esc(f)}">
+      ${a} (${b.length})<span>${esc(b.slice(0, 6).map(x => x.name).join(' · ')) || '-'}</span></button>`).join('')}`;
+}
+
+function viewBackup() {
+  return head() + `
+  <div class="note"><strong>These records live on this device only.</strong> Nothing is uploaded, and there is no account to lose access to. That also means a lost or wiped phone loses the records, so take a backup regularly and keep a copy somewhere else.</div>
+  <h3>Back up</h3>
+  <button class="primary bigbtn" data-act="backup">Download backup zip</button>
+  <small>One zip: every record plus every photo. Keep it in Drive, iCloud or anywhere off this phone.</small>
+  <h3 style="margin-top:1.2rem">Restore or import</h3>
+  <label class="picker bigbtn">Import a backup or export zip<input type="file" accept=".zip,.json,application/zip,application/json" data-import="replace"></label>
+  <small>Takes this app's backup zip, the export zip from the old ChatGPT app, or a bare records.json. <strong>Replaces everything currently here.</strong></small>
+  <label class="picker bigbtn" style="margin-top:.7rem">Merge a file into these records<input type="file" accept=".zip,.json,application/zip,application/json" data-import="merge"></label>
+  <small>Adds anything new and updates records with matching ids. Nothing is removed.</small>
+  <h3 style="margin-top:1.2rem">Customer catalogue</h3>
+  <button class="outline bigbtn" data-act="print">Print or save the catalogue as PDF</button>
+  <small>Only plants marked Available and approved for the customer catalogue, with a photo and a price.</small>
+  <h3 style="margin-top:1.2rem">This device</h3>
+  <div id="storage"><small>checking…</small></div>
+  <h3 style="margin-top:1.2rem">Housekeeping</h3>
+  <button class="outline bigbtn" data-act="prune">Delete photos no record points at</button>
+  <small>Frees space taken by photos left behind when a plant or an angle was removed.</small>
+  <div style="margin-top:1.6rem"><button class="outline danger bigbtn" data-act="wipe">Erase everything on this device</button></div>`;
+}
+
+async function refreshStorage() {
+  const el = document.getElementById('storage');
+  if (!el) return;
+  const s = await storageReport();
+  el.innerHTML = `<small>${s.photos} photo(s) stored${s.used ? ' · about ' + s.used + ' used' : ''}${s.quota ? ' of roughly ' + s.quota + ' available' : ''}.<br>
+    Saved revision ${DB.rev}${DB.savedAt ? ' · last saved ' + new Date(DB.savedAt).toLocaleString('en-GB') : ''}</small>`;
+}
+
+/* ---- the printable customer catalogue ---- */
+async function buildPrint() {
+  const items = catalogItems(DB.data.Plants);
+  const el = document.getElementById('print');
+  el.innerHTML = `<h2>Pink Leaf Botanical Studios</h2>
+    <div class="sub">pinkleaf.co.il · @pinkleaf.studio · ${today()}</div>
+    <div class="pgrid">${items.map(i =>
+      `<figure><img data-photo="${esc(i.pics[0])}" alt=""><figcaption>${esc(i.name)}<br>${money(i.price)}</figcaption></figure>`).join('')}</div>
+    <div class="foot">המחירים לפי הצמח עצמו. צמח קטן יותר, מחיר נמוך יותר.</div>`;
+  await paintPhotos(el);
+}
+
+/* ====================== drawers ====================== */
+function fld(key, label, type = 'text', opts) {
+  const v = editing[key] == null ? '' : editing[key];
+  if (Array.isArray(opts)) {
+    return `<label class="f">${label}<select data-k="${key}">${opts.map(o =>
+      `<option ${String(v) === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  }
+  if (type === 'textarea')
+    return `<label class="f">${label}<textarea dir="auto" data-k="${key}">${esc(v)}</textarea></label>`;
+  const step = type === 'number' ? (key === 'stock' || key === 'qty' ? '1' : '0.01') : '';
+  return `<label class="f">${label}<input dir="auto" type="${type}" ${type === 'number' ? 'min="0" step="' + step + '"' : ''} data-k="${key}" value="${esc(v)}"></label>`;
+}
+
+function drawerEdit() {
+  const plant = editKind === 'Plants', order = editKind === 'Orders', note = editKind === 'Notes';
+  const isNew = !DB.data[editKind].some(x => x.id === editing.id);
+  let body = fld('name', plant ? 'Plant name' : order ? 'Customer / לקוח' : note ? 'Follow-up / נושא' : 'Expense / הוצאה', 'text');
+
+  if (plant) {
+    body += `<div class="grid">
+      ${fld('he', 'שם בעברית')}
+      ${fld('status', 'Availability', 'text', PLANT_STATUS)}
+      ${fld('price', 'Base price ₪', 'number')}
+      ${fld('extra', 'Upper price ₪ or From')}
+      ${(editing.units || []).length ? `<label class="f">Stock<input disabled value="${live(editing).length} in stock"></label>` : fld('stock', 'Stock / מלאי', 'number')}
+    </div>
+    <small>Available publishes the plants you approve below, with a photo and a price, to the customer catalogue. Private keeps them off it.</small>
+    ${gallery()}`;
+  } else if (order) {
+    const choosable = DB.data.Plants.filter(p => ['Available', 'Pre-order'].includes(p.status));
+    const opts = choosable.flatMap(p => (p.units || []).length
+      ? live(p).map(u => `<option value="${p.id}/${u.id}" ${(editing.lines || []).some(l => l.unit === u.id) ? 'disabled' : ''}>${esc(unitLabel(p, u))} · ${money(u.price || p.price)}</option>`)
+      : [`<option value="${p.id}">${esc(p.name)} · ${priceLabel(p)} · ${esc(p.status)}</option>`]);
+    body += `<div class="grid">${fld('date', 'Date', 'date')}${fld('phone', 'Phone / טלפון')}</div>
+    <label class="f">Add from catalog<select data-addline="1"><option value="">Choose a plant…</option>${opts.join('')}</select></label>
+    ${(editing.lines || []).map((l, i) => `<div class="unit">
+        <div class="unit-top"><strong>${esc(l.name)}</strong>${l.pre ? ' <span class="badge">Pre-order</span>' : ''}<div class="spacer"></div>
+        <button class="close" data-delline="${i}">×</button></div>
+        <div class="grid">
+          <label class="f">Qty<input type="number" min="1" step="1" ${l.unit ? 'readonly' : ''} data-line="${i}" data-lk="qty" value="${esc(l.qty)}"></label>
+          <label class="f">Unit ₪<input type="number" min="0" step="0.01" data-line="${i}" data-lk="price" value="${esc(l.price)}"></label>
+        </div></div>`).join('')}
+    <div class="grid">
+      ${fld('payment', 'Payment', 'text', ['Unpaid', 'Paid'])}
+      ${fld('payBy', 'Method', 'text', PAY_METHODS)}
+      ${fld('refund', 'Refunded ₪', 'number')}
+      ${fld('shipping', 'Shipping fee ₪', 'number')}
+      ${fld('method', 'Courier / משלוח')}
+      ${fld('status', 'Delivery', 'text', DELIVERY_STATUS)}
+      ${fld('tracking', 'Tracking number')}
+      ${fld('address', 'Address / כתובת')}
+    </div>
+    <label class="f"><input type="checkbox" data-k="returned" ${editing.returned ? 'checked' : ''}> Return items to counted stock</label>
+    ${fld('message', 'Customer message', 'textarea')}
+    ${editing.status === 'Delivery issue' ? fld('problem', 'Delivery problem / בעיה') : ''}
+    <h3>Total ${money(orderTotal(editing))} · After refund ${money(orderTotal(editing) - (editing.refund || 0))}</h3>`;
+  } else if (note) {
+    body += `<div class="grid">${fld('date', 'Due date', 'date')}${fld('type', 'Contact', 'text', ['Supplier', 'Courier', 'Other'])}${fld('status', 'Status', 'text', ['Open', 'Done'])}</div>`;
+  } else {
+    body += `<div class="grid">${fld('date', 'Date', 'date')}${fld('amount', 'Amount ₪', 'number')}</div>`;
+  }
+
+  body += fld('notes', 'Internal notes / הערות', 'textarea');
+
+  return `<aside data-backdrop="1"><div>
+    <div class="drawer-top"><h2>${isNew ? ADDS[tab] : 'Edit ' + editKind.slice(0, -1).toLowerCase()}</h2>
+      <div class="spacer"></div><button class="close" data-cancel="1">×</button></div>
+    ${editing.check ? `<div class="note">${esc(editing.check)}</div>` : ''}
+    ${body}
+    <div class="footer-actions">
+      ${isNew ? '' : `<button class="outline danger" data-delete="1">Delete</button>`}
+      <div class="spacer"></div>
+      <button class="primary" data-save="1">Save</button>
+    </div></div></aside>`;
+}
+
+function gallery() {
+  const units = editing.units || [];
+  return `<div class="gallery">
+    <h3>Individual plants · צמחים</h3>
+    <small>One photo per plant. Each gets a number. Add other angles under that number. Stock follows the unsold plants.</small>
+    <div class="pickers">
+      <label class="picker">Choose photos<input type="file" accept="image/*" multiple data-pick="new"></label>
+      <label class="picker">Camera<input type="file" accept="image/*" capture="environment" data-pick="new"></label>
+    </div>
+    <small id="picking" role="status"></small>
+    ${units.map(u => `<div class="unit ${u.sold ? 'cross' : ''}">
+      <div class="unit-top"><strong>#${String(u.num).padStart(2, '0')}</strong>
+        <span class="badge ${u.sold ? 'Sold' : (u.pub ? 'Available' : 'Private')}">${u.sold ? 'Sold' : (u.pub ? 'Public' : 'Private')}</span>
+        <div class="spacer"></div>
+        ${u.order ? `<small>Order #${esc(String(u.order).slice(0, 6))}</small>`
+          : `<button class="outline" data-unit="${u.id}" data-uact="sold">${u.sold ? 'Restore' : 'Mark sold'}</button>`}
+      </div>
+      ${u.sold ? '' : `<button class="outline bigbtn" data-unit="${u.id}" data-uact="pub">${u.pub ? 'Remove from customer catalogue' : 'Approve for customer catalogue'}</button>`}
+      <div class="strip">${(u.pics || []).map(src => `<figure>
+          <button data-zoom="${esc(src)}"><img data-photo="${esc(src)}" alt="Plant ${u.num}"></button>
+          <figcaption>
+            ${u.pics[0] === src ? '<small>cover</small>' : `<button data-unit="${u.id}" data-uact="cover" data-pic="${esc(src)}">cover</button>`}
+            ${u.pics.length > 1 ? `<button data-unit="${u.id}" data-uact="rmpic" data-pic="${esc(src)}">remove</button>` : ''}
+          </figcaption></figure>`).join('')}</div>
+      <label class="f">Price ₪ · blank uses the base price
+        <input type="number" min="0" step="0.01" placeholder="${esc(editing.price)}" data-unit="${u.id}" data-uprice="1" value="${esc(u.price)}"></label>
+      <div class="pickers">
+        <label class="picker">More photos<input type="file" accept="image/*" multiple data-pick="${u.id}"></label>
+        <label class="picker">Camera<input type="file" accept="image/*" capture="environment" data-pick="${u.id}"></label>
+        ${(u.pics || []).length ? `<button class="outline" data-unit="${u.id}" data-uact="share">Share photos</button>` : ''}
+      </div>
+      ${u.order ? '' : `<button class="outline danger bigbtn" style="margin-top:.5rem" data-unit="${u.id}" data-uact="remove">Remove this plant</button>`}
+    </div>`).join('')}</div>`;
+}
+
+function drawerOrder() {
+  return `<aside data-backdrop="1"><div>
+    <div class="drawer-top"><h2>Order summary</h2><div class="spacer"></div>
+      <button class="close" data-closeorder="1">×</button></div>
+    <pre class="summary">${esc(orderSummary(showOrder))}</pre>
+    <button class="primary bigbtn" data-copyorder="1">Copy summary</button>
+    <button class="outline bigbtn" data-shareorder="1">Share summary</button>
+  </div></aside>`;
+}
+
+/* ====================== plant and order bookkeeping ====================== */
+/* Mirrors the old app: an order claims specific plants, releases them when
+ * edited or deleted, and keeps each variety's stock and status in step. */
+function applyOrder(data, next, remove) {
+  const prev = data.Orders.find(x => x.id === next.id);
+  if (next.status === 'Cancelled') next.returned = true;
+  if (!remove && Number(next.refund) > 0 && next.payment !== 'Paid')
+    return 'Mark the original payment Paid before recording a refund.';
+  if (!remove && (!(next.lines || []).length || Number(next.refund) > orderTotal(next)))
+    return 'Check the items and the refund amount.';
+
+  for (const p of data.Plants) {
+    if ((p.units || []).length) {
+      for (const u of p.units) if (u.order === next.id) { u.sold = false; delete u.order; }
+      if (!remove && !next.returned) {
+        for (const l of (next.lines || []).filter(l => l.id === p.id && l.unit)) {
+          const u = p.units.find(u => u.id === l.unit);
+          if (!u || u.sold) return 'That plant is already sold or missing: ' + l.name;
+          u.sold = true; u.order = next.id;
+        }
+      }
+      p.stock = live(p).length;
+      if (!p.stock && p.status === 'Available') p.status = 'Sold';
+      else if (p.stock && p.status === 'Sold') p.status = 'Needs review';
+      continue;
+    }
+    const count = x => !x || x.returned ? 0
+      : sum((x.lines || []).filter(l => l.id === p.id && !l.pre), l => l.qty);
+    const delta = count(prev) - (remove ? 0 : count(next));
+    if (delta && p.stock !== '' && p.stock != null) {
+      p.stock = Number(p.stock) + delta;
+      if (p.stock < 0) return 'Not enough stock for ' + p.name;
+      if (p.status !== 'Pre-order') p.status = p.stock ? 'Available' : 'Sold';
+    }
+  }
+  return null;
+}
+
+async function saveEditing(remove) {
+  const data = structuredClone(DB.data);
+  const v = structuredClone(editing);
+
+  if (editKind === 'Orders') {
+    const err = applyOrder(data, v, remove);
+    if (err) { alert(err); return; }
+  }
+  if (editKind === 'Plants') {
+    if (v.status === 'Available' && (v.units || []).length
+      && live(v).some(u => !(Number(u.price || v.price) > 0))) {
+      alert('Set a price for every available plant, or set a base price.'); return;
+    }
+    if (v.extra && v.extra !== 'From' && !(Number(v.extra) >= Number(v.price))) {
+      alert('Use a valid upper price, or the word From.'); return;
+    }
+    if (v.stock !== '' && v.stock != null && Number(v.stock) === 0 && v.status === 'Available') v.status = 'Sold';
+  }
+
+  const list = data[editKind];
+  const at = list.findIndex(x => x.id === v.id);
+  if (remove) { if (at >= 0) list.splice(at, 1); }
+  else if (at >= 0) list[at] = v;
+  else list.unshift(v);
+
+  DB.data = data;
+  await persist();
+  const wasOrder = editKind === 'Orders';
+  editing = null; editKind = null;
+  if (wasOrder && !remove) showOrder = v;
+  render();
+  toast(remove ? 'Deleted' : 'Saved');
+}
+
+/* ====================== events ====================== */
+function startEdit(kind, existing) {
+  editKind = kind;
+  editing = existing ? structuredClone(existing) : {
+    id: uuid(), date: today(), name: '', notes: '',
+    stock: kind === 'Plants' ? '' : undefined,
+    status: kind === 'Plants' ? 'Needs review' : kind === 'Notes' ? 'Open' : kind === 'Orders' ? 'Preparing' : undefined,
+    type: kind === 'Notes' ? 'Supplier' : undefined,
+    method: kind === 'Orders' ? '' : undefined,
+    payment: kind === 'Orders' ? 'Unpaid' : undefined,
+    payBy: kind === 'Orders' ? 'Bit' : undefined,
+    shipping: kind === 'Orders' ? 0 : undefined,
+    refund: kind === 'Orders' ? 0 : undefined,
+    lines: kind === 'Orders' ? [] : undefined,
+    price: kind === 'Plants' ? '' : undefined,
+    extra: kind === 'Plants' ? '' : undefined,
+    he: kind === 'Plants' ? '' : undefined,
+    amount: kind === 'Expenses' ? '' : undefined
+  };
+  render();
+}
+
+function setUnits(next) {
+  const stock = next.filter(u => !u.sold).length;
+  editing.units = next;
+  editing.stock = stock;
+  if (!stock && editing.status === 'Available') editing.status = 'Sold';
+  else if (stock && editing.status === 'Sold') editing.status = 'Needs review';
+}
+
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-tab],[data-add],[data-filter],[data-open],[data-go],[data-cancel],[data-save],[data-delete],[data-delline],[data-unit],[data-zoom],[data-act],[data-closeorder],[data-copyorder],[data-shareorder],[data-backdrop]');
+  if (!t) return;
+
+  if (t.hasAttribute('data-backdrop') && ev.target === t) {
+    if (editing) { editing = null; editKind = null; }
+    showOrder = null; render(); return;
+  }
+  if (t.hasAttribute('data-tab')) {
+    tab = Number(t.dataset.tab); filter = 'All'; query = ''; genus = 'All genera'; render(); return;
+  }
+  if (t.hasAttribute('data-go')) {
+    tab = Number(t.dataset.go); filter = t.dataset.gofilter || 'All'; query = ''; render(); return;
+  }
+  if (t.hasAttribute('data-filter')) { filter = t.dataset.filter; render(); return; }
+  if (t.hasAttribute('data-add')) { startEdit(KEY_OF[tab]); return; }
+  if (t.hasAttribute('data-open')) {
+    const k = KEY_OF[tab];
+    const x = DB.data[k].find(y => y.id === t.dataset.open);
+    if (x) startEdit(k, x);
+    return;
+  }
+  if (t.hasAttribute('data-cancel')) { editing = null; editKind = null; render(); return; }
+  if (t.hasAttribute('data-save')) { await saveEditing(false); return; }
+  if (t.hasAttribute('data-delete')) {
+    if (confirm('Delete this record?' + (editKind === 'Orders' ? ' Counted stock will be restored.' : ''))) await saveEditing(true);
+    return;
+  }
+  if (t.hasAttribute('data-delline')) {
+    editing.lines.splice(Number(t.dataset.delline), 1); render(); return;
+  }
+  if (t.hasAttribute('data-closeorder')) { showOrder = null; render(); return; }
+  if (t.hasAttribute('data-copyorder')) {
+    try { await navigator.clipboard.writeText(orderSummary(showOrder)); toast('Copied'); }
+    catch { toast('Could not copy. Select the text instead.'); }
+    return;
+  }
+  if (t.hasAttribute('data-shareorder')) {
+    try { if (navigator.share) await navigator.share({ text: orderSummary(showOrder) }); else toast('Sharing is not available here.'); }
+    catch (e) { if (e.name !== 'AbortError') toast('Could not share.'); }
+    return;
+  }
+  if (t.hasAttribute('data-zoom')) {
+    const u = await photoURL(t.dataset.zoom);
+    const d = document.getElementById('drawer');
+    const z = document.createElement('aside');
+    z.className = 'zoom';
+    z.innerHTML = `<img src="${u}" alt="Full plant">`;
+    z.addEventListener('click', () => z.remove());
+    d.appendChild(z);
+    return;
+  }
+
+  if (t.hasAttribute('data-unit')) {
+    const units = structuredClone(editing.units || []);
+    const u = units.find(x => x.id === t.dataset.unit);
+    if (!u) return;
+    const act = t.dataset.uact;
+    if (act === 'sold') { u.sold = !u.sold; setUnits(units); render(); }
+    else if (act === 'pub') { u.pub = !u.pub; setUnits(units); render(); }
+    else if (act === 'cover') { u.pics = [t.dataset.pic, ...u.pics.filter(v => v !== t.dataset.pic)]; setUnits(units); render(); }
+    else if (act === 'rmpic') { u.pics = u.pics.filter(v => v !== t.dataset.pic); u.pub = false; setUnits(units); render(); }
+    else if (act === 'remove') {
+      if (confirm('Remove this plant and its photos from this gallery?')) {
+        setUnits(units.filter(x => x.id !== t.dataset.unit)); render();
+      }
+    } else if (act === 'share') {
+      try {
+        const files = [];
+        for (let i = 0; i < u.pics.length; i++) {
+          const b = await photoGet(u.pics[i]);
+          if (b) files.push(new File([b], unitLabel(editing, u) + '-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        }
+        if (!files.length) { toast('No photos to share.'); return; }
+        const text = unitLabel(editing, u) + ' · ' + money(u.price || editing.price);
+        if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, text, title: 'Pink Leaf' });
+        else files.forEach(f => download(f, f.name));
+      } catch (e) { if (e.name !== 'AbortError') toast('Could not share these photos.'); }
+    }
+    return;
+  }
+
+  if (t.hasAttribute('data-act')) {
+    const act = t.dataset.act;
+    if (act === 'print') { await buildPrint(); window.print(); }
+    else if (act === 'backup') {
+      toast('Building backup…');
+      try { const r = await makeBackup(); toast('Backup ready · ' + r.files + ' files · ' + r.mb + ' MB' + (r.missing ? ' · ' + r.missing + ' photo(s) missing' : '')); }
+      catch (e) { alert('Backup failed: ' + (e && e.message ? e.message : e)); }
+    } else if (act === 'prune') {
+      const used = new Set((DB.data.Plants || []).flatMap(p =>
+        (p.units || []).flatMap(u => u.pics || []).concat(p.photo ? [p.photo] : [])));
+      const all = await photoKeys();
+      const orphans = all.filter(k => !used.has(k));
+      if (!orphans.length) { toast('Nothing to clean up.'); return; }
+      if (confirm('Delete ' + orphans.length + ' photo(s) that no record points at? This cannot be undone.')) {
+        await photoDel(orphans);
+        orphans.forEach(k => { const u = urlCache.get(k); if (u) URL.revokeObjectURL(u); urlCache.delete(k); });
+        toast('Removed ' + orphans.length + ' photo(s)');
+        refreshStorage();
+      }
+    } else if (act === 'wipe') {
+      if (!confirm('Erase every plant, order and photo on this device? Take a backup first. This cannot be undone.')) return;
+      if (!confirm('Really erase everything?')) return;
+      const all = await photoKeys();
+      await photoDel(all);
+      DB = { rev: 0, data: structuredClone(BLANK) };
+      await kvPut('db', DB);
+      urlCache.forEach(u => URL.revokeObjectURL(u)); urlCache.clear();
+      render(); toast('Erased');
+    }
+    return;
+  }
+});
+
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'q') { query = el.value; const r = listRows(); const box = document.querySelector('.rows'); if (box) box.innerHTML = r.map(rowHTML).join(''); paintPhotos(box); return; }
+  if (!editing) return;
+  if (el.dataset.k) {
+    editing[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.dataset.k === 'status' || el.dataset.k === 'price') render();
+    return;
+  }
+  if (el.dataset.lk) {
+    editing.lines[Number(el.dataset.line)][el.dataset.lk] = el.value;
+    return;
+  }
+  if (el.dataset.uprice) {
+    const units = editing.units || [];
+    const u = units.find(x => x.id === el.dataset.unit);
+    if (u) u.price = el.value;
+    return;
+  }
+});
+
+document.addEventListener('change', async ev => {
+  const el = ev.target;
+
+  if (el.id === 'genus') { genus = el.value; render(); return; }
+
+  if (el.dataset.addline && el.value) {
+    const [id, unitId] = el.value.split('/');
+    const p = DB.data.Plants.find(p => p.id === id);
+    if (p) {
+      const u = (p.units || []).find(x => x.id === unitId);
+      editing.lines = [...(editing.lines || []), {
+        id, unit: unitId, name: u ? unitLabel(p, u) : p.name,
+        price: (u && u.price) || p.price, qty: 1, pre: p.status === 'Pre-order'
+      }];
+      render();
+    }
+    return;
+  }
+
+  if (el.dataset.pick) {
+    const files = Array.from(el.files || []); el.value = '';
+    if (!files.length) return;
+    const target = el.dataset.pick;
+    const status = document.getElementById('picking');
+    const units = structuredClone(editing.units || []);
+    let fail = 0;
+    for (let i = 0; i < files.length; i++) {
+      if (status) status.textContent = 'Adding ' + (i + 1) + ' of ' + files.length + '…';
+      try {
+        const pid = await storePhotoFile(files[i]);
+        if (target === 'new') {
+          units.push({
+            id: uuid(), num: Math.max(0, ...units.map(n => Number(n.num) || 0)) + 1,
+            pics: [pid], price: '', sold: false, pub: false
+          });
+        } else {
+          const u = units.find(x => x.id === target);
+          if (u) { u.pics.push(pid); u.pub = false; }
+        }
+      } catch (e) { fail++; }
+    }
+    setUnits(units);
+    render();
+    const s2 = document.getElementById('picking');
+    if (s2) s2.textContent = fail ? fail + ' photo(s) failed. Try JPEG or PNG.' : 'Photos added · Save to keep them';
+    return;
+  }
+
+  if (el.dataset.import) {
+    const file = (el.files || [])[0]; el.value = '';
+    if (!file) return;
+    const mode = el.dataset.import;
+    if (mode === 'replace' && (DB.data.Plants.length || DB.data.Orders.length)) {
+      if (!confirm('This replaces every record currently on this device with the contents of that file. Continue?')) return;
+    }
+    toast('Reading ' + file.name + '…');
+    try {
+      const r = await importArchive(file, mode);
+      render();
+      toast(r.mode === 'merge'
+        ? 'Merged · ' + r.added + ' new, ' + r.updated + ' updated, ' + r.photos + ' photo(s)'
+        : 'Imported · ' + r.plants + ' plants, ' + r.orders + ' orders, ' + r.photos + ' photo(s)');
+    } catch (e) {
+      alert('Could not import that file.\n\n' + (e && e.message ? e.message : e));
+    }
+    return;
+  }
+});
+
+/* ====================== boot ====================== */
+(async () => {
+  try {
+    const saved = await kvGet('db');
+    if (saved && saved.data && Array.isArray(saved.data.Plants)) DB = saved;
+    else await kvPut('db', DB);
+  } catch (e) {
+    document.getElementById('view').innerHTML =
+      '<div class="note"><strong>This browser will not let the app store anything.</strong> Private browsing and blocked site data both do this. Open Pink Leaf in a normal window.</div>';
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch {} }
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    try { await navigator.serviceWorker.register('sw.js'); } catch {}
+  }
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ Disallow: /.claude/
 Disallow: /docs/
 Disallow: /brand/
 Disallow: /content/
+Disallow: /studio/
 # CSS/JS/images must remain crawlable so Google can render the page
 Allow: /assets/
 Allow: /plants/
@@ -40,6 +41,7 @@ Disallow: /.claude/
 Disallow: /docs/
 Disallow: /brand/
 Disallow: /content/
+Disallow: /studio/
 Allow: /assets/
 Allow: /plants/
 Allow: /*.css$
@@ -52,6 +54,7 @@ Disallow: /.claude/
 Disallow: /docs/
 Disallow: /brand/
 Disallow: /content/
+Disallow: /studio/
 Allow: /assets/
 Allow: /plants/
 

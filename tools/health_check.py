@@ -30,7 +30,12 @@ os.chdir(ROOT)
 # Folders that are meant to be served. Everything else must be 404d.
 # Do not add to this without opening the folder: src/ was waved through once
 # on the strength of its name and turned out to be dead marketing drafts.
-PUBLIC_DIRS = {"plants", "assets", "articles", "encyclopedia", "stickers"}
+# studio/ added 19 Dec 2026 and opened before adding: it is Kat's own plant
+# and order app (index.html, sw.js, manifest, three icons) and nothing else.
+# It has to be served or she cannot open it on her phone, so it is public on
+# purpose. It holds no records: those live in IndexedDB on her device. It is
+# kept out of search by robots.txt and by an X-Robots-Tag header on /studio/*.
+PUBLIC_DIRS = {"plants", "assets", "articles", "encyclopedia", "stickers", "studio"}
 
 problems = []
 passes = []
