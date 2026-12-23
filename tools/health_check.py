@@ -35,7 +35,13 @@ os.chdir(ROOT)
 # It has to be served or she cannot open it on her phone, so it is public on
 # purpose. It holds no records: those live in IndexedDB on her device. It is
 # kept out of search by robots.txt and by an X-Robots-Tag header on /studio/*.
-PUBLIC_DIRS = {"plants", "assets", "articles", "encyclopedia", "stickers", "studio"}
+# links/ added 23 Dec 2026 and opened before adding: it is the contact card Kat
+# sends to customers (index.html and the logo, nothing else). Every value on it
+# is already public, the site, the Instagram handle, the Facebook page, the
+# business WhatsApp number, contact@, and the Bit/PayBox number she posts
+# herself. It has to be served or the link she sends is dead. It carries no
+# prices, no customer names and no supplier anything.
+PUBLIC_DIRS = {"plants", "assets", "articles", "encyclopedia", "stickers", "studio", "links"}
 
 problems = []
 passes = []
