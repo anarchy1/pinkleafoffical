@@ -76,3 +76,9 @@
 # under-construction rules that sent every path to the holding page are gone.
 # under-construction.html stays in the repo so it can be put back by restoring
 # those rules; nothing links to it.
+
+# One page, two addresses: /links is the short link for social media.
+[[redirects]]
+  from = "/links"
+  to = "/contact.html"
+  status = 200
